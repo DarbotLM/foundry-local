@@ -10,7 +10,10 @@ Provides methods to discover, list, and retrieve models and their variants.
 ### Constructor
 
 ```ts
-new Catalog(coreInterop, modelLoadManager): Catalog;
+new Catalog(
+   coreInterop, 
+   modelLoadManager, 
+   catalogName?): Catalog;
 ```
 
 #### Parameters
@@ -19,6 +22,7 @@ new Catalog(coreInterop, modelLoadManager): Catalog;
 | ------ | ------ |
 | `coreInterop` | `CoreInterop` |
 | `modelLoadManager` | [`ModelLoadManager`](ModelLoadManager.md) |
+| `catalogName?` | `string` |
 
 #### Returns
 

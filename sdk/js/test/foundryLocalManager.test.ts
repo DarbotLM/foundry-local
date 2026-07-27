@@ -103,7 +103,7 @@ describe('Foundry Local Manager Tests', () => {
             invalidateCache: () => {}
         };
 
-        await FoundryLocalManager.prototype.downloadAndRegisterEps.call(
+        await (FoundryLocalManager.prototype.downloadAndRegisterEps as any).call(
             manager,
             ['CUDAExecutionProvider'],
             controller.signal
@@ -164,7 +164,7 @@ describe('Foundry Local Manager Tests', () => {
             invalidateCache: () => {}
         };
 
-        await FoundryLocalManager.prototype.downloadAndRegisterEps.call(
+        await (FoundryLocalManager.prototype.downloadAndRegisterEps as any).call(
             manager,
             undefined,
             controller.signal

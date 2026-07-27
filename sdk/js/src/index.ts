@@ -1,5 +1,25 @@
 export { FoundryLocalManager } from './foundryLocalManager.js';
 export type { FoundryLocalConfig } from './configuration.js';
+export {
+    FoundryLocalAcpAgent,
+} from './acp/foundryLocalAcpAgent.js';
+export {
+    FOUNDRY_LOCAL_ACP_INTEGRATION_ID,
+} from './acp/foundryLocalAcpTypes.js';
+export type {
+    FoundryLocalAcpAgentOptions,
+    FoundryLocalAcpConnectionInfo,
+    FoundryLocalAcpIntegrationProjection,
+    FoundryLocalAcpManifestDescriptor,
+    FoundryLocalAcpModelInfo,
+    FoundryLocalAcpModelProvider,
+    FoundryLocalAcpResponsesClient,
+    FoundryLocalAcpResponsesClientFactory,
+    FoundryLocalAcpSession,
+    FoundryLocalAcpTool,
+    FoundryLocalAcpToolContext,
+    FoundryLocalAcpToolResult,
+} from './acp/foundryLocalAcpTypes.js';
 export { Catalog } from './catalog.js';
 /** @internal */
 export { Model } from './detail/model.js';
@@ -11,7 +31,12 @@ export { AudioClient, AudioClientSettings } from './openai/audioClient.js';
 export { EmbeddingClient } from './openai/embeddingClient.js';
 export { LiveAudioTranscriptionSession, LiveAudioTranscriptionOptions } from './openai/liveAudioSession.js';
 export type { LiveAudioTranscriptionResponse, TranscriptionContentPart } from './openai/liveAudioTypes.js';
-export { ResponsesClient, ResponsesClientSettings, getOutputText } from './openai/responsesClient.js';
+export {
+    ResponsesClient,
+    ResponsesClientSettings,
+    getOutputText,
+} from './openai/responsesClient.js';
+export type { ResponsesRequestOptions } from './openai/responsesClient.js';
 export { ModelLoadManager } from './detail/modelLoadManager.js';
 /** @internal */
 export { CoreInterop } from './detail/coreInterop.js';

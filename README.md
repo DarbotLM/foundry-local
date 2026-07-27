@@ -32,6 +32,7 @@ User data never leaves the device, responses start immediately with zero network
 - **Smart model management** — Foundry Local handles the full lifecycle of models on end-user devices. Models download automatically on first use, are cached locally for instant subsequent launches, and the best-performing variant is selected for the user's specific hardware.
 
 - **OpenAI-compatible API** — Supports OpenAI request and response formats including the [OpenAI Responses API format](https://developers.openai.com/api/reference/resources/responses). If your application already uses the OpenAI SDK, point it to a Foundry Local endpoint with minimal code changes.
+- **ACP-ready JavaScript SDK** — The JavaScript SDK can expose a loaded Foundry Local model as an [Agent Client Protocol](https://agentclientprotocol.com/) v1 agent over stdio. See the [JavaScript SDK ACP guide](sdk/js/README.md#agent-client-protocol-acp).
 
 - **Optional local server** — An OpenAI-compatible web server for serving models to multiple processes, integrating with tools like LangChain, or experimenting through REST calls. For most embedded application scenarios, use the SDK directly — it runs inference in-process without the overhead of a separate server.
 

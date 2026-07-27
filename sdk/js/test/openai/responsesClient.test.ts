@@ -180,6 +180,44 @@ describe('ResponsesClient Tests', () => {
         it('should throw for null baseUrl', () => {
             expect(() => new ResponsesClient(null as any)).to.throw('baseUrl must be a non-empty string.');
         });
+
+        it('should forward AbortSignal to streaming fetch requests', async () => {
+            const originalFetch = globalThis.fetch;
+            const controller = new AbortController();
+            let receivedSignal: AbortSignal | null | undefined;
+
+            try {
+                globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+                    receivedSignal = init?.signal as AbortSignal | null | undefined;
+                    const encoder = new TextEncoder();
+                    const body = new ReadableStream<Uint8Array>({
+                        start(streamController) {
+                            streamController.enqueue(encoder.encode('data: [DONE]\n\n'));
+                            streamController.close();
+                        },
+                    });
+
+                    return new Response(body, {
+                        status: 200,
+                        headers: {
+                            'Content-Type': 'text/event-stream',
+                        },
+                    });
+                }) as typeof globalThis.fetch;
+
+                const client = new ResponsesClient('http://localhost:5273', 'test-model');
+                await client.createStreaming(
+                    'hello',
+                    () => {},
+                    undefined,
+                    { signal: controller.signal },
+                );
+
+                expect(receivedSignal).to.equal(controller.signal);
+            } finally {
+                globalThis.fetch = originalFetch;
+            }
+        });
     });
 
     // ========================================================================

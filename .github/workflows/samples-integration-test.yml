@@ -4,10 +4,12 @@ on:
   pull_request:
     paths:
       - 'samples/**'
+      - 'sdk/js/**'
       - '.github/workflows/samples-integration-test.yml'
   push:
     paths:
       - 'samples/**'
+      - 'sdk/js/**'
       - '.github/workflows/samples-integration-test.yml'
     branches:
       - main
@@ -121,13 +123,7 @@ jobs:
         working-directory: sdk/js
         run: |
           npm install --no-save node-gyp node-api-headers --registry https://registry.npmjs.org
-          Set-Location native
-          npx node-gyp rebuild
-          $platformKey = node -e 'process.stdout.write(process.platform + "-" + process.arch)'
-          $destDir = "../prebuilds/$platformKey"
-          New-Item -ItemType Directory -Path $destDir -Force | Out-Null
-          Copy-Item "build/Release/foundry_local_napi.node" "$destDir/foundry_local_napi.node" -Force
-          Write-Host "Built addon for $platformKey -> $destDir/foundry_local_napi.node"
+          npm run build:native
 
       - name: Build SDK from source
         working-directory: sdk/js
@@ -135,6 +131,12 @@ jobs:
           npm install
           npm run build
           npm link
+
+      - name: Run ACP manager smoke
+        shell: pwsh
+        working-directory: sdk/js
+        run: |
+          npm run test:acp:smoke
 
       - name: Syntax check JS samples
         shell: pwsh

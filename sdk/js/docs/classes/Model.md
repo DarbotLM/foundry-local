@@ -65,7 +65,7 @@ get capabilities(): string | null;
 
 #### Implementation of
 
-[`IModel`](../README.md#imodel).[`capabilities`](../README.md#capabilities)
+[`IModel`](../README.md#imodel).[`capabilities`](../README.md#capabilities-1)
 
 ***
 
@@ -105,7 +105,7 @@ The ID of the selected variant.
 
 #### Implementation of
 
-[`IModel`](../README.md#imodel).[`id`](../README.md#id-3)
+[`IModel`](../README.md#imodel).[`id`](../README.md#id-4)
 
 ***
 
@@ -225,7 +225,7 @@ get supportsToolCalling(): boolean | null;
 
 #### Implementation of
 
-[`IModel`](../README.md#imodel).[`supportsToolCalling`](../README.md#supportstoolcalling)
+[`IModel`](../README.md#imodel).[`supportsToolCalling`](../README.md#supportstoolcalling-1)
 
 ***
 
@@ -291,6 +291,42 @@ A ChatClient instance.
 
 ***
 
+### createEmbeddingClient()
+
+```ts
+createEmbeddingClient(): EmbeddingClient;
+```
+
+Creates an EmbeddingClient for generating text embeddings with the model.
+
+#### Returns
+
+[`EmbeddingClient`](EmbeddingClient.md)
+
+An EmbeddingClient instance.
+
+#### Implementation of
+
+[`IModel`](../README.md#imodel).[`createEmbeddingClient`](../README.md#createembeddingclient)
+
+***
+
+### createLiveTranscriptionSession()
+
+```ts
+createLiveTranscriptionSession(): LiveAudioTranscriptionSession;
+```
+
+Creates a LiveAudioTranscriptionSession for real-time audio streaming ASR.
+
+#### Returns
+
+[`LiveAudioTranscriptionSession`](LiveAudioTranscriptionSession.md)
+
+A LiveAudioTranscriptionSession instance.
+
+***
+
 ### createResponsesClient()
 
 ```ts
@@ -313,14 +349,14 @@ A ResponsesClient instance.
 
 #### Implementation of
 
-[`IModel`](../README.md#imodel).[`createResponsesClient`](../README.md#createresponsesclient)
+[`IModel`](../README.md#imodel).[`createResponsesClient`](../README.md#createresponsesclient-1)
 
 ***
 
 ### download()
 
 ```ts
-download(progressCallback?): Promise<void>;
+download(progressCallbackOrSignal?, signal?): Promise<void>;
 ```
 
 Downloads the currently selected variant.
@@ -329,7 +365,8 @@ Downloads the currently selected variant.
 
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
-| `progressCallback?` | (`progress`) => `void` | Optional callback to report download progress. |
+| `progressCallbackOrSignal?` | `AbortSignal` \| ((`progress`) => `void`) | Optional progress callback or AbortSignal. |
+| `signal?` | `AbortSignal` | Optional AbortSignal when a progress callback is provided. |
 
 #### Returns
 

@@ -17,6 +17,22 @@ Configuration settings for audio operations.
 
 ## Methods
 
+### createLiveTranscriptionSession()
+
+```ts
+createLiveTranscriptionSession(): LiveAudioTranscriptionSession;
+```
+
+Creates a LiveAudioTranscriptionSession for real-time audio streaming ASR.
+
+#### Returns
+
+[`LiveAudioTranscriptionSession`](LiveAudioTranscriptionSession.md)
+
+A LiveAudioTranscriptionSession instance.
+
+***
+
 ### transcribe()
 
 ```ts

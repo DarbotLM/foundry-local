@@ -18,14 +18,17 @@
     "build": "tsc -p tsconfig.build.json",
     "build:native": "cd native && node-gyp rebuild && node ../script/copy-addon.cjs",
     "docs": "typedoc",
+    "example:acp": "tsx examples/acp-agent.ts",
     "example": "tsx examples/chat-completion.ts",
     "install": "node script/install-standard.cjs",
     "pack": "node script/pack.cjs",
     "pack:winml": "node script/pack.cjs winml",
     "preinstall": "node script/preinstall.cjs",
+    "test:acp:smoke": "mocha --import=tsx test/acp/foundryLocalAcpManagerSmoke.test.ts",
     "test": "mocha --import=tsx test/**/*.test.ts"
   },
   "dependencies": {
+    "@agentclientprotocol/sdk": "^1.2.1",
     "adm-zip": "^0.5.16"
   },
   "devDependencies": {

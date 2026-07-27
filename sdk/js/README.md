@@ -12,6 +12,7 @@ The Foundry Local JS SDK provides a JavaScript/TypeScript interface for running 
 - **Audio transcription** — Transcribe audio files locally with streaming support
 - **Multi-variant models** — Models can have multiple variants (e.g., different quantizations) with automatic selection of the best cached variant
 - **Embedded web service** — Start a local HTTP service for OpenAI-compatible API access
+- **ACP bridge** — Expose loaded local models to ACP v1 clients over stdio with model selection, streaming, cancellation, and permission-aware host tools
 - **WinML support** — Automatic execution provider download on Windows for NPU/GPU acceleration
 - **Configurable inference** — Control temperature, max tokens, top-k, top-p, frequency penalty, and more
 
@@ -25,7 +26,7 @@ npm install foundry-local-sdk
 
 The package is authored in TypeScript and ships with bundled type declarations (`.d.ts` files) alongside the compiled JavaScript. No `@types/foundry-local-sdk` package or manual ambient declarations are needed.
 
-Importing from `foundry-local-sdk` in a TypeScript project gives you full type information and IntelliSense for every public API, including `FoundryLocalManager`, `Catalog`, `ChatClient`, `AudioClient`, `EmbeddingClient`, `ResponsesClient`, `LiveAudioTranscriptionSession`, and all of their associated option and response types.
+Importing from `foundry-local-sdk` in a TypeScript project gives you full type information and IntelliSense for every public API, including `FoundryLocalManager`, `FoundryLocalAcpAgent`, `Catalog`, `ChatClient`, `AudioClient`, `EmbeddingClient`, `ResponsesClient`, `LiveAudioTranscriptionSession`, and all of their associated option and response types.
 
 ## WinML: Automatic Hardware Acceleration (Windows)
 
@@ -224,6 +225,183 @@ for await (const chunk of chatClient.completeStreamingChat(
 }
 ```
 
+### Agent Client Protocol (ACP)
+
+`FoundryLocalAcpAgent` adapts the Foundry Local Responses API to an ACP server.
+It supports `initialize`, `session/new`, `session/load`, `session/list`,
+`session/resume`, `session/close`, `session/delete`, `session/prompt`,
+`session/cancel`, and the `foundry-local.model` session configuration option.
+
+```typescript
+import { Readable, Writable } from 'node:stream';
+import { ndJsonStream } from '@agentclientprotocol/sdk';
+import { FoundryLocalAcpAgent, FoundryLocalManager } from 'foundry-local-sdk';
+
+const manager = FoundryLocalManager.create({ appName: 'my-acp-agent' });
+const model = await manager.catalog.getModel('phi-4-mini');
+if (!model.isCached) {
+    await model.download();
+}
+await model.load();
+manager.startWebService();
+
+const acpAgent = new FoundryLocalAcpAgent({
+    manager,
+    modelId: model.id,
+    instructions: 'You are a helpful local coding assistant.',
+    tools: [{
+        name: 'describe_workspace',
+        description: 'Describe the ACP workspace roots',
+        parameters: {
+            type: 'object',
+            properties: {},
+            additionalProperties: false,
+        },
+        kind: 'read',
+        execute(_input, context) {
+            return JSON.stringify({
+                cwd: context.session.cwd,
+                additionalDirectories: context.session.additionalDirectories,
+            });
+        },
+    }],
+});
+
+const stream = ndJsonStream(
+    Writable.toWeb(process.stdout),
+    Readable.toWeb(process.stdin) as ReadableStream<Uint8Array>,
+);
+
+const connection = acpAgent.app.connect(stream);
+await connection.closed;
+await acpAgent.close();
+```
+
+See [`examples/acp-agent.ts`](./examples/acp-agent.ts) for a runnable stdio
+example. The example downloads and loads its configured model before accepting
+ACP traffic; the adapter itself does not download or load models.
+
+#### Adapter APIs
+
+- `app` is the `AgentApp` connected to an ACP byte stream. For stdio, pass an
+  `ndJsonStream` built from stdin and stdout as shown above.
+- `getConnectionInfo()` returns the `acp-integration/v1` manifest, ACP v1
+  negotiation details, `stdio` transport, the `foundry-local.model` config ID,
+  discovered models, and optional ACP v2 draft metadata.
+- `close()` aborts all in-flight prompts and marks the adapter's in-memory
+  sessions closed.
+- `discoverModels` is an optional constructor callback for hosts that perform
+  their own model routing. It returns `FoundryLocalAcpModelInfo[]`; each entry
+  needs a non-empty `id` and `name`.
+- `tools` is an optional constructor array of host-implemented function tools.
+  Each tool supplies a name, optional Responses-compatible JSON schema,
+  optional ACP `kind`, optional permission policy, and an `execute()` function.
+
+#### Protocol metadata and KG3D projection
+
+ACP v1 is always the default and only negotiated protocol version:
+
+```text
+integrationId: acp-integration/v1
+JSON-RPC: 2.0
+defaultVersion: 1
+supportedVersions: [1]
+transport: stdio
+```
+
+The adapter publishes its normalized descriptor and capabilities under
+`_meta["acp-integration/v1"]`. Set `acpV2Draft: true`, or provide
+`manifest.protocol.acp.acpV2Draft: true`, only to advertise gated v2 draft
+metadata. The v2 object is marked `metadataOnly`; negotiation and message
+handling remain ACP v1.
+
+`projectIntegration` accepts either the structural object returned by
+`KG3D.ACP.projectIntegration()` or a synchronous callback that returns it,
+without taking a runtime dependency on KG3D:
+
+```typescript
+const acpAgent = new FoundryLocalAcpAgent({
+    manager,
+    modelId: model.id,
+    projectIntegration: KG3D.ACP.projectIntegration(),
+});
+```
+
+The projection must contain `manifest.protocol.acp` with identifier
+`acp-integration/v1`, JSON-RPC `2.0`, and `defaultVersion: 1`. Other structural
+fields from the projection are retained in ACP metadata.
+
+#### Model discovery and configuration
+
+When `manager` is supplied, the adapter discovers models through
+`manager.catalog.getLoadedModels()`. A configured `modelId` is also offered as
+the default even when it is not in that loaded-model result, but the host must
+still make it ready for inference. A custom `discoverModels` callback replaces
+manager discovery and can expose models routed by the embedding host.
+
+ACP sessions receive a select option with ID `foundry-local.model`. Changing it
+is allowed only to a currently discovered model, is rejected while a prompt is
+running, and clears the previous Responses conversation ID so the next turn
+starts model-specific continuity. Discovery never downloads or loads a model.
+
+#### Streaming, cancellation, and tools
+
+Responses text deltas become ACP `agent_message_chunk` updates; terminal
+Responses usage becomes `usage_update`. If a provider returns only a completed
+response, the adapter emits its output as message chunks. `session/cancel`
+aborts the active Responses request and the `AbortSignal` passed to host tools,
+then returns the `cancelled` stop reason.
+
+Host tools are sent to the model as Responses function definitions. Streamed
+function arguments become ACP `tool_call` and `tool_call_update` notifications.
+The tool's return value is sent back as `function_call_output`, and inference
+continues with the prior response ID. Tool calls run sequentially; parallel
+tool calls are disabled, and `maxToolRounds` defaults to 8.
+
+`requiresPermission` can be `true` or an input-aware callback. The client is
+offered allow-once, always-allow, reject-once, and always-reject choices.
+"Always" decisions are scoped to the current in-memory session. Tools that do
+not request permission execute directly.
+
+#### WinLM connection
+
+WinLM can launch the example directly as an ACP stdio subprocess:
+
+```json
+{
+  "command": "npm.cmd",
+  "args": ["--silent", "run", "example:acp"],
+  "cwd": "E:\\Foundry-Local\\sdk\\js",
+  "env": {
+    "FOUNDRY_MODEL_ALIAS": "phi-4-mini"
+  }
+}
+```
+
+Use ACP v1 for integration `acp-integration/v1`. JSON-RPC is carried on the
+child process stdin/stdout, while example lifecycle messages use stderr. Do not
+allocate or configure a new ACP port: `npm.cmd run example:acp` launches the
+stdio bridge, and ACP itself opens no TCP listener. The example starts the
+Foundry Local embedded Responses service only when the SDK requires it.
+
+#### Current limitations
+
+- Session state and permission decisions are in memory and do not survive process restart.
+- MCP server configurations are rejected; tools must be supplied by the embedding host.
+- Manager discovery includes loaded models plus an explicitly configured default model; model readiness, download, and load remain the host's responsibility.
+- Image and audio prompt blocks are described as metadata, not passed as native multimodal Responses input.
+- v2 draft data is opt-in discovery metadata only, not protocol-v2 compatibility.
+
+#### Build, typecheck, and ACP tests
+
+Run these existing commands from `sdk/js`:
+
+```bash
+npm run build
+npx tsc -p tsconfig.json --noEmit
+npx mocha --import=tsx test/acp/foundryLocalAcpAgent.test.ts
+```
+
 ### Embeddings
 
 Generate text embeddings using the `EmbeddingClient`:
@@ -301,6 +479,7 @@ Auto-generated class documentation lives in [`docs/classes/`](docs/classes/):
 - [IModel](docs/README.md#imodel) — Model interface: variant selection, download, load, inference
 - [ChatClient](docs/classes/ChatClient.md) — Chat completions (sync and streaming)
 - [AudioClient](docs/classes/AudioClient.md) — Audio transcription (sync and streaming)
+- [FoundryLocalAcpAgent](docs/classes/FoundryLocalAcpAgent.md) — ACP v1 session bridge, model selection, streaming, cancellation, and host tools
 - [ModelLoadManager](docs/classes/ModelLoadManager.md) — Low-level model loading management
 
 ## Contributing: Building from Source

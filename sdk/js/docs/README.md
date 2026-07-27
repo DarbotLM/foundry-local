@@ -21,7 +21,10 @@
 - [ChatClient](classes/ChatClient.md)
 - [ChatClientSettings](classes/ChatClientSettings.md)
 - [EmbeddingClient](classes/EmbeddingClient.md)
+- [FoundryLocalAcpAgent](classes/FoundryLocalAcpAgent.md)
 - [FoundryLocalManager](classes/FoundryLocalManager.md)
+- [LiveAudioTranscriptionOptions](classes/LiveAudioTranscriptionOptions.md)
+- [LiveAudioTranscriptionSession](classes/LiveAudioTranscriptionSession.md)
 - [Model](classes/Model.md)
 - [ModelLoadManager](classes/ModelLoadManager.md)
 - [ResponsesClient](classes/ResponsesClient.md)
@@ -214,6 +217,617 @@ name: string;
 ```
 
 The identifier of the bootstrapper/execution provider (e.g. "CUDAExecutionProvider").
+
+***
+
+### FoundryLocalAcpAgentOptions
+
+Options for exposing Foundry Local models through the Agent Client Protocol.
+
+#### Properties
+
+##### acpV2Draft?
+
+```ts
+optional acpV2Draft?: boolean;
+```
+
+Advertise ACP v2 draft projection metadata. Off by default.
+
+##### agentInfo?
+
+```ts
+optional agentInfo?: {
+  name: string;
+  version?: string;
+};
+```
+
+Optional ACP agent identity reported during `initialize`.
+
+###### name
+
+```ts
+name: string;
+```
+
+###### version?
+
+```ts
+optional version?: string;
+```
+
+##### createResponsesClient?
+
+```ts
+optional createResponsesClient?: FoundryLocalAcpResponsesClientFactory;
+```
+
+Custom Responses client factory for per-session routing.
+
+##### discoverModels?
+
+```ts
+optional discoverModels?: FoundryLocalAcpModelProvider;
+```
+
+Custom model discovery provider. Returned models must already be ready for inference.
+
+##### instructions?
+
+```ts
+optional instructions?: string;
+```
+
+Base system instructions applied to every prompt turn.
+
+##### manager?
+
+```ts
+optional manager?: FoundryLocalManager;
+```
+
+Manager used to create the Responses client and discover loaded models.
+
+##### maxOutputTokens?
+
+```ts
+optional maxOutputTokens?: number;
+```
+
+##### maxToolRounds?
+
+```ts
+optional maxToolRounds?: number;
+```
+
+Maximum model/tool round trips for one ACP prompt. Defaults to 8.
+
+##### metadata?
+
+```ts
+optional metadata?: Record<string, string>;
+```
+
+##### modelId?
+
+```ts
+optional modelId?: string;
+```
+
+Default model ID. The bridge does not download or load models.
+
+##### pageSize?
+
+```ts
+optional pageSize?: number;
+```
+
+Maximum number of sessions returned per `session/list` page. Defaults to 50.
+
+##### projectIntegration?
+
+```ts
+optional projectIntegration?: 
+  | FoundryLocalAcpIntegrationProjection
+  | (() => FoundryLocalAcpIntegrationProjection);
+```
+
+Projection returned by `KG3D.ACP.projectIntegration()`, or a synchronous
+provider that calls it. The identifier must be `acp-integration/v1`.
+
+##### temperature?
+
+```ts
+optional temperature?: number;
+```
+
+##### tools?
+
+```ts
+optional tools?: FoundryLocalAcpTool[];
+```
+
+Function tools implemented by the embedding host.
+
+##### topP?
+
+```ts
+optional topP?: number;
+```
+
+***
+
+### FoundryLocalAcpConnectionInfo
+
+Discovery information for clients that launch the bridge over stdio.
+
+#### Properties
+
+##### acpV2Draft?
+
+```ts
+optional acpV2Draft?: {
+  enabled: true;
+  version: 2;
+};
+```
+
+###### enabled
+
+```ts
+enabled: true;
+```
+
+###### version
+
+```ts
+version: 2;
+```
+
+##### integrationId
+
+```ts
+integrationId: "acp-integration/v1";
+```
+
+##### manifest
+
+```ts
+manifest: {
+  protocol: {
+     acp: FoundryLocalAcpManifestDescriptor;
+  };
+};
+```
+
+###### protocol
+
+```ts
+protocol: {
+  acp: FoundryLocalAcpManifestDescriptor;
+};
+```
+
+###### protocol.acp
+
+```ts
+acp: FoundryLocalAcpManifestDescriptor;
+```
+
+##### modelConfigId
+
+```ts
+modelConfigId: string;
+```
+
+##### models
+
+```ts
+models: FoundryLocalAcpModelInfo[];
+```
+
+##### negotiation
+
+```ts
+negotiation: {
+  defaultVersion: 1;
+  supportedVersions: [1];
+};
+```
+
+###### defaultVersion
+
+```ts
+defaultVersion: 1;
+```
+
+###### supportedVersions
+
+```ts
+supportedVersions: [1];
+```
+
+##### protocolVersion
+
+```ts
+protocolVersion: 1;
+```
+
+##### transport
+
+```ts
+transport: "stdio";
+```
+
+***
+
+### FoundryLocalAcpIntegrationProjection
+
+Structural projection returned by `KG3D.ACP.projectIntegration()`.
+
+#### Indexable
+
+```ts
+[key: string]: unknown
+```
+
+#### Properties
+
+##### manifest
+
+```ts
+manifest: {
+  protocol: {
+     acp: FoundryLocalAcpManifestDescriptor;
+  };
+};
+```
+
+###### protocol
+
+```ts
+protocol: {
+  acp: FoundryLocalAcpManifestDescriptor;
+};
+```
+
+###### protocol.acp
+
+```ts
+acp: FoundryLocalAcpManifestDescriptor;
+```
+
+***
+
+### FoundryLocalAcpManifestDescriptor
+
+Canonical descriptor stored at `manifest.protocol.acp`.
+
+#### Indexable
+
+```ts
+[key: string]: unknown
+```
+
+#### Properties
+
+##### acpV2Draft?
+
+```ts
+optional acpV2Draft?: boolean;
+```
+
+##### capabilities?
+
+```ts
+optional capabilities?: Record<string, unknown>;
+```
+
+##### defaultVersion
+
+```ts
+defaultVersion: 1;
+```
+
+##### identifier
+
+```ts
+identifier: "acp-integration/v1";
+```
+
+##### jsonrpc
+
+```ts
+jsonrpc: "2.0";
+```
+
+##### metadata?
+
+```ts
+optional metadata?: Record<string, unknown>;
+```
+
+##### protocolVersion?
+
+```ts
+optional protocolVersion?: 1;
+```
+
+***
+
+### FoundryLocalAcpModelInfo
+
+A model that can be selected through ACP session configuration.
+
+#### Properties
+
+##### description?
+
+```ts
+optional description?: string;
+```
+
+##### id
+
+```ts
+id: string;
+```
+
+##### metadata?
+
+```ts
+optional metadata?: Record<string, unknown>;
+```
+
+##### name
+
+```ts
+name: string;
+```
+
+##### supportsToolCalling?
+
+```ts
+optional supportsToolCalling?: boolean | null;
+```
+
+***
+
+### FoundryLocalAcpResponsesClient
+
+Minimal Responses API surface used by the ACP bridge.
+
+#### Properties
+
+##### settings
+
+```ts
+settings: Pick<ResponsesClientSettings, 
+  | "instructions"
+  | "temperature"
+  | "topP"
+  | "maxOutputTokens"
+  | "store"
+| "metadata">;
+```
+
+#### Methods
+
+##### createStreaming()
+
+```ts
+createStreaming(
+   input, 
+   callback, 
+   options?, 
+requestOptions?): Promise<void>;
+```
+
+###### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `input` | `string` \| [`ResponseInputItem`](#responseinputitem)[] |
+| `callback` | (`event`) => `void` |
+| `options?` | `Partial`\<[`ResponseCreateParams`](#responsecreateparams)\> |
+| `requestOptions?` | [`ResponsesRequestOptions`](#responsesrequestoptions) |
+
+###### Returns
+
+`Promise`\<`void`\>
+
+##### delete()?
+
+```ts
+optional delete(responseId): Promise<DeleteResponseResult>;
+```
+
+###### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `responseId` | `string` |
+
+###### Returns
+
+`Promise`\<[`DeleteResponseResult`](#deleteresponseresult)\>
+
+***
+
+### FoundryLocalAcpSession
+
+Mutable ACP session state exposed to client and tool factories.
+
+#### Properties
+
+##### additionalDirectories
+
+```ts
+additionalDirectories: string[];
+```
+
+##### closed
+
+```ts
+closed: boolean;
+```
+
+##### cwd
+
+```ts
+cwd: string;
+```
+
+##### modelId?
+
+```ts
+optional modelId?: string;
+```
+
+##### previousResponseId?
+
+```ts
+optional previousResponseId?: string;
+```
+
+##### responseIds
+
+```ts
+responseIds: string[];
+```
+
+##### sessionId
+
+```ts
+sessionId: string;
+```
+
+##### title?
+
+```ts
+optional title?: string | null;
+```
+
+##### updatedAt
+
+```ts
+updatedAt: string;
+```
+
+***
+
+### FoundryLocalAcpTool
+
+Host-defined function tool exposed to the Foundry Local Responses model.
+
+#### Properties
+
+##### description?
+
+```ts
+optional description?: string;
+```
+
+##### kind?
+
+```ts
+optional kind?: ToolKind;
+```
+
+##### name
+
+```ts
+name: string;
+```
+
+##### parameters?
+
+```ts
+optional parameters?: Record<string, unknown>;
+```
+
+##### requiresPermission?
+
+```ts
+optional requiresPermission?: boolean | ((input, context) => boolean | Promise<boolean>);
+```
+
+##### strict?
+
+```ts
+optional strict?: boolean;
+```
+
+#### Methods
+
+##### execute()
+
+```ts
+execute(input, context): 
+  | string
+  | FoundryLocalAcpToolResult
+| Promise<string | FoundryLocalAcpToolResult>;
+```
+
+###### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `input` | `unknown` |
+| `context` | [`FoundryLocalAcpToolContext`](#foundrylocalacptoolcontext) |
+
+###### Returns
+
+  \| `string`
+  \| [`FoundryLocalAcpToolResult`](#foundrylocalacptoolresult)
+  \| `Promise`\<`string` \| [`FoundryLocalAcpToolResult`](#foundrylocalacptoolresult)\>
+
+***
+
+### FoundryLocalAcpToolContext
+
+Context supplied to a host-defined ACP tool.
+
+#### Properties
+
+##### session
+
+```ts
+session: FoundryLocalAcpSession;
+```
+
+##### signal
+
+```ts
+signal: AbortSignal;
+```
+
+***
+
+### FoundryLocalAcpToolResult
+
+Structured result returned by a host-defined ACP tool.
+
+#### Properties
+
+##### content?
+
+```ts
+optional content?: ContentBlock[];
+```
+
+##### output
+
+```ts
+output: string;
+```
+
+##### rawOutput?
+
+```ts
+optional rawOutput?: unknown;
+```
 
 ***
 
@@ -670,6 +1284,16 @@ createChatClient(): ChatClient;
 
 [`ChatClient`](classes/ChatClient.md)
 
+##### createEmbeddingClient()
+
+```ts
+createEmbeddingClient(): EmbeddingClient;
+```
+
+###### Returns
+
+[`EmbeddingClient`](classes/EmbeddingClient.md)
+
 ##### createResponsesClient()
 
 ```ts
@@ -693,14 +1317,17 @@ is HTTP-based, so the web service base URL must be provided.
 ##### download()
 
 ```ts
-download(progressCallback?): Promise<void>;
+download(progressCallbackOrSignal?, signal?): Promise<void>;
 ```
+
+Download the model to local cache if not already present.
 
 ###### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `progressCallback?` | (`progress`) => `void` |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `progressCallbackOrSignal?` | `AbortSignal` \| ((`progress`) => `void`) | Optional callback for download progress (0-100), or AbortSignal. |
+| `signal?` | `AbortSignal` | Optional AbortSignal when a progress callback is provided. |
 
 ###### Returns
 
@@ -834,6 +1461,56 @@ id: string;
 ```ts
 type: "item_reference";
 ```
+
+***
+
+### LiveAudioTranscriptionResponse
+
+A transcription result from a real-time audio streaming session.
+Shaped like the OpenAI Realtime API's ConversationItem so that
+customers access text via result.content[0].text or result.content[0].transcript.
+
+#### Properties
+
+##### content
+
+```ts
+content: TranscriptionContentPart[];
+```
+
+The transcription content parts. Access text via content[0].text or content[0].transcript.
+
+##### end\_time?
+
+```ts
+optional end_time?: number | null;
+```
+
+End time offset of this segment in the audio stream (seconds).
+
+##### id?
+
+```ts
+optional id?: string | null;
+```
+
+Unique identifier for this result (if available).
+
+##### is\_final
+
+```ts
+is_final: boolean;
+```
+
+Whether this is a partial (interim) or final result for this segment.
+
+##### start\_time?
+
+```ts
+optional start_time?: number | null;
+```
+
+Start time offset of this segment in the audio stream (seconds).
 
 ***
 
@@ -1821,6 +2498,22 @@ optional user?: string | null;
 
 ***
 
+### ResponsesRequestOptions
+
+Per-request transport options for Responses API calls.
+
+#### Properties
+
+##### signal?
+
+```ts
+optional signal?: AbortSignal;
+```
+
+Abort signal used to cancel the underlying HTTP request.
+
+***
+
 ### ResponseToolChoiceFunction
 
 #### Properties
@@ -2017,6 +2710,31 @@ type: string;
 
 ***
 
+### TranscriptionContentPart
+
+A content part within a transcription result.
+Follows the OpenAI Realtime API's ContentPart pattern.
+
+#### Properties
+
+##### text?
+
+```ts
+optional text?: string | null;
+```
+
+The transcribed text.
+
+##### transcript?
+
+```ts
+optional transcript?: string | null;
+```
+
+Alias for text, matching the OpenAI Realtime API's ContentPart.transcript field.
+
+***
+
 ### UrlCitationAnnotation
 
 #### Extends
@@ -2077,6 +2795,46 @@ type ContentPart =
   | OutputTextContent
   | RefusalContent;
 ```
+
+***
+
+### FoundryLocalAcpModelProvider
+
+```ts
+type FoundryLocalAcpModelProvider = () => 
+  | Promise<FoundryLocalAcpModelInfo[]>
+  | FoundryLocalAcpModelInfo[];
+```
+
+Discovers models that are ready to serve through the bridge.
+
+#### Returns
+
+  \| `Promise`\<[`FoundryLocalAcpModelInfo`](#foundrylocalacpmodelinfo)[]\>
+  \| [`FoundryLocalAcpModelInfo`](#foundrylocalacpmodelinfo)[]
+
+***
+
+### FoundryLocalAcpResponsesClientFactory
+
+```ts
+type FoundryLocalAcpResponsesClientFactory = (session) => 
+  | Promise<FoundryLocalAcpResponsesClient>
+  | FoundryLocalAcpResponsesClient;
+```
+
+Factory used to create a Responses API client for a prompt turn.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `session` | [`FoundryLocalAcpSession`](#foundrylocalacpsession) |
+
+#### Returns
+
+  \| `Promise`\<[`FoundryLocalAcpResponsesClient`](#foundrylocalacpresponsesclient)\>
+  \| [`FoundryLocalAcpResponsesClient`](#foundrylocalacpresponsesclient)
 
 ***
 
@@ -2191,6 +2949,14 @@ type TruncationStrategy = "auto" | "disabled";
 ```
 
 Truncation strategy.
+
+## Variables
+
+### FOUNDRY\_LOCAL\_ACP\_INTEGRATION\_ID
+
+```ts
+const FOUNDRY_LOCAL_ACP_INTEGRATION_ID: "acp-integration/v1";
+```
 
 ## Functions
 

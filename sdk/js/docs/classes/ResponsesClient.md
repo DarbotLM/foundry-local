@@ -86,7 +86,10 @@ The cancelled Response object.
 ### create()
 
 ```ts
-create(input, options?): Promise<ResponseObject>;
+create(
+   input, 
+   options?, 
+requestOptions?): Promise<ResponseObject>;
 ```
 
 Creates a model response (non-streaming).
@@ -97,6 +100,7 @@ Creates a model response (non-streaming).
 | ------ | ------ | ------ |
 | `input` | `string` \| [`ResponseInputItem`](../README.md#responseinputitem)[] | A string prompt or array of input items. |
 | `options?` | `Partial`\<[`ResponseCreateParams`](../README.md#responsecreateparams)\> | Additional request parameters that override client settings. The `model` field is optional here if a default model was set in the constructor. |
+| `requestOptions?` | [`ResponsesRequestOptions`](../README.md#responsesrequestoptions) | - |
 
 #### Returns
 
@@ -113,7 +117,8 @@ The completed Response object. Check `response.status` and `response.error`
 createStreaming(
    input, 
    callback, 
-options?): Promise<void>;
+   options?, 
+requestOptions?): Promise<void>;
 ```
 
 Creates a model response with streaming via Server-Sent Events.
@@ -125,6 +130,7 @@ Creates a model response with streaming via Server-Sent Events.
 | `input` | `string` \| [`ResponseInputItem`](../README.md#responseinputitem)[] | A string prompt or array of input items. |
 | `callback` | (`event`) => `void` | Called for each streaming event received. |
 | `options?` | `Partial`\<[`ResponseCreateParams`](../README.md#responsecreateparams)\> | Additional request parameters that override client settings. |
+| `requestOptions?` | [`ResponsesRequestOptions`](../README.md#responsesrequestoptions) | - |
 
 #### Returns
 

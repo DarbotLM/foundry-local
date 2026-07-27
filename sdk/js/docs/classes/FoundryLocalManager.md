@@ -122,6 +122,26 @@ A promise that resolves with an EpDownloadResult describing the outcome.
 #### Call Signature
 
 ```ts
+downloadAndRegisterEps(signal): Promise<EpDownloadResult>;
+```
+
+Downloads and registers execution providers.
+
+##### Parameters
+
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `signal` | `AbortSignal` | Optional AbortSignal used to cancel an in-progress download. |
+
+##### Returns
+
+`Promise`\<[`EpDownloadResult`](../README.md#epdownloadresult)\>
+
+A promise that resolves with an EpDownloadResult describing the outcome.
+
+#### Call Signature
+
+```ts
 downloadAndRegisterEps(names): Promise<EpDownloadResult>;
 ```
 
@@ -132,6 +152,27 @@ Downloads and registers execution providers.
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
 | `names` | `string`[] | Array of EP names to download. |
+
+##### Returns
+
+`Promise`\<[`EpDownloadResult`](../README.md#epdownloadresult)\>
+
+A promise that resolves with an EpDownloadResult describing the outcome.
+
+#### Call Signature
+
+```ts
+downloadAndRegisterEps(names, signal): Promise<EpDownloadResult>;
+```
+
+Downloads and registers execution providers.
+
+##### Parameters
+
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `names` | `string`[] | Array of EP names to download. |
+| `signal` | `AbortSignal` | Optional AbortSignal used to cancel an in-progress download. |
 
 ##### Returns
 
@@ -162,6 +203,27 @@ A promise that resolves with an EpDownloadResult describing the outcome.
 #### Call Signature
 
 ```ts
+downloadAndRegisterEps(progressCallback, signal): Promise<EpDownloadResult>;
+```
+
+Downloads and registers execution providers, reporting progress.
+
+##### Parameters
+
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `progressCallback` | (`epName`, `percent`) => `void` | Callback invoked with (epName, percent) as each EP downloads. Percent is 0-100. |
+| `signal` | `AbortSignal` | Optional AbortSignal used to cancel an in-progress download. |
+
+##### Returns
+
+`Promise`\<[`EpDownloadResult`](../README.md#epdownloadresult)\>
+
+A promise that resolves with an EpDownloadResult describing the outcome.
+
+#### Call Signature
+
+```ts
 downloadAndRegisterEps(names, progressCallback): Promise<EpDownloadResult>;
 ```
 
@@ -173,6 +235,77 @@ Downloads and registers execution providers, reporting progress.
 | ------ | ------ | ------ |
 | `names` | `string`[] | Array of EP names to download. |
 | `progressCallback` | (`epName`, `percent`) => `void` | Callback invoked with (epName, percent) as each EP downloads. Percent is 0-100. |
+
+##### Returns
+
+`Promise`\<[`EpDownloadResult`](../README.md#epdownloadresult)\>
+
+A promise that resolves with an EpDownloadResult describing the outcome.
+
+#### Call Signature
+
+```ts
+downloadAndRegisterEps(
+   names, 
+   progressCallback, 
+signal): Promise<EpDownloadResult>;
+```
+
+Downloads and registers execution providers, reporting progress.
+
+##### Parameters
+
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `names` | `string`[] | Array of EP names to download. |
+| `progressCallback` | (`epName`, `percent`) => `void` | Callback invoked with (epName, percent) as each EP downloads. Percent is 0-100. |
+| `signal` | `AbortSignal` | Optional AbortSignal used to cancel an in-progress download. |
+
+##### Returns
+
+`Promise`\<[`EpDownloadResult`](../README.md#epdownloadresult)\>
+
+A promise that resolves with an EpDownloadResult describing the outcome.
+
+#### Call Signature
+
+```ts
+downloadAndRegisterEps(names, signal): Promise<EpDownloadResult>;
+```
+
+Downloads and registers execution providers, preserving compatibility with callers that pass undefined for names.
+
+##### Parameters
+
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `names` | `undefined` | Undefined to download all EPs. |
+| `signal` | `AbortSignal` | Optional AbortSignal used to cancel an in-progress download. |
+
+##### Returns
+
+`Promise`\<[`EpDownloadResult`](../README.md#epdownloadresult)\>
+
+A promise that resolves with an EpDownloadResult describing the outcome.
+
+#### Call Signature
+
+```ts
+downloadAndRegisterEps(
+   names, 
+   progressCallback, 
+signal?): Promise<EpDownloadResult>;
+```
+
+Downloads and registers execution providers, preserving compatibility with callers that pass undefined for names.
+
+##### Parameters
+
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `names` | `undefined` | Undefined to download all EPs. |
+| `progressCallback` | (`epName`, `percent`) => `void` | Callback invoked with (epName, percent) as each EP downloads. Percent is 0-100. |
+| `signal?` | `AbortSignal` | Optional AbortSignal used to cancel an in-progress download. |
 
 ##### Returns
 
@@ -227,6 +360,8 @@ static create(config): FoundryLocalManager;
 ```
 
 Creates the FoundryLocalManager singleton with the provided configuration.
+Note: This method blocks the event loop during initialization.
+For non-blocking initialization, use [createAsync](#createasync) instead.
 
 #### Parameters
 
@@ -244,6 +379,40 @@ The initialized FoundryLocalManager instance.
 
 ```typescript
 const manager = FoundryLocalManager.create({
+  appName: 'MyApp',
+  logLevel: 'info'
+});
+```
+
+***
+
+### createAsync()
+
+```ts
+static createAsync(config): Promise<FoundryLocalManager>;
+```
+
+Creates the FoundryLocalManager singleton with the provided configuration.
+Native command execution is performed asynchronously to avoid blocking the
+event loop during initialization. Note that some synchronous setup (e.g.,
+loading the native addon) still occurs before the first await.
+
+#### Parameters
+
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `config` | [`FoundryLocalConfig`](../README.md#foundrylocalconfig) | The configuration settings for the SDK (plain object). |
+
+#### Returns
+
+`Promise`\<`FoundryLocalManager`\>
+
+A promise that resolves to the initialized FoundryLocalManager instance.
+
+#### Example
+
+```typescript
+const manager = await FoundryLocalManager.createAsync({
   appName: 'MyApp',
   logLevel: 'info'
 });
