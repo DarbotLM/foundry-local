@@ -384,6 +384,22 @@ allocate or configure a new ACP port: `npm.cmd run example:acp` launches the
 stdio bridge, and ACP itself opens no TCP listener. The example starts the
 Foundry Local embedded Responses service only when the SDK requires it.
 
+#### Related ACP implementations
+
+`FoundryLocalAcpAgent` is deliberately narrow: it exposes the session and
+prompt methods listed above and nothing else. Two other ACP agents ship in the
+same stack and cover different ground.
+
+| Implementation | Role | Scope |
+| --- | --- | --- |
+| `FoundryLocalAcpAgent` | Agent | Foundry Local Responses API over ACP v1, session lifecycle and prompt execution, `foundry-local.model` config option |
+| WinLM `ACPServer` | Agent | Session replay, streamed plans and tool state, client filesystem and terminal bridges, session-scoped stdio MCP tools; `authenticate` is not implemented or advertised |
+| `@darbotlabs/adaptive-manifest-protocol` `amp-acp` | Agent | Full catalogued ACP surface including `authenticate`, `logout`, and the unstable `document/*`, `providers/*`, `nes/*`, and `mcp/*` methods |
+
+None of these agents connect to each other. They are alternative agents for the
+same ACP client, and a connection speaks exactly one negotiated major version.
+Do not read another implementation's coverage as a capability of this adapter;
+call `getConnectionInfo()` for what this adapter actually negotiates.
 #### Current limitations
 
 - Session state and permission decisions are in memory and do not survive process restart.
