@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Yumlog.FoundryLocal.Service</AssemblyName>
+    <RootNamespace>Yumlog.FoundryLocal.Service</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\sdk_v2\cs\src\Microsoft.AI.Foundry.Local.csproj"
+                      AdditionalProperties="TargetFrameworks=net9.0;RuntimeIdentifiers=win-x64;RuntimeIdentifier=win-x64;FoundryLocalNativeBinDir=$(MSBuildThisFileDirectory)..\sdk_v2\cpp\build\foundry-analysis\node_modules\foundry-local-sdk\prebuilds\win32-x64" />
+  </ItemGroup>
+</Project>
