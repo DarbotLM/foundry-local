@@ -15,6 +15,16 @@ import {
 } from '../types.js';
 
 /**
+ * Per-request transport options for Responses API calls.
+ */
+export interface ResponsesRequestOptions {
+    /**
+     * Abort signal used to cancel the underlying HTTP request.
+     */
+    signal?: AbortSignal;
+}
+
+/**
  * Extracts the text content from an assistant message in a Response.
  * Equivalent to OpenAI Python SDK's `response.output_text`.
  *
@@ -156,7 +166,8 @@ export class ResponsesClient {
      */
     public async create(
         input: string | ResponseInputItem[],
-        options?: Partial<ResponseCreateParams>
+        options?: Partial<ResponseCreateParams>,
+        requestOptions?: ResponsesRequestOptions,
     ): Promise<ResponseObject> {
         this.validateInput(input);
         if (options?.tools) {
@@ -167,7 +178,11 @@ export class ResponsesClient {
 
         const response = await this.fetchJson<ResponseObject>(
             '/v1/responses',
-            { method: 'POST', body: JSON.stringify(body) }
+            {
+                method: 'POST',
+                body: JSON.stringify(body),
+                signal: requestOptions?.signal,
+            }
         );
         return response;
     }
@@ -181,7 +196,8 @@ export class ResponsesClient {
     public async createStreaming(
         input: string | ResponseInputItem[],
         callback: (event: StreamingEvent) => void,
-        options?: Partial<ResponseCreateParams>
+        options?: Partial<ResponseCreateParams>,
+        requestOptions?: ResponsesRequestOptions,
     ): Promise<void> {
         this.validateInput(input);
         if (options?.tools) {
@@ -197,6 +213,7 @@ export class ResponsesClient {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
             body: JSON.stringify(body),
+            signal: requestOptions?.signal,
         });
 
         if (!res.body) {
